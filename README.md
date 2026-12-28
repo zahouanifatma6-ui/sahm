@@ -14,4 +14,4 @@ Sentiment (positive / neutral / negative) of French financial news about BVMT-li
     python -m src.evaluation.evaluate
     python app/app.py
 
-Train/validation labels come from keyword rules. The test labels file is private (it contains article text), so test results need it to be reproduced. ilboursa data was collected with src/data/scrape_ilboursa.py.
+Train/validation labels come from keyword rules. Test labels (URL and label only) are in data/test_labels.csv. ilboursa data was collected with src/data/scrape_ilboursa.py.

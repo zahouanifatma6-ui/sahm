@@ -10,7 +10,7 @@ RULES = {
 }
 
 df = pd.read_csv(PROC / "corpus.csv")
-gold = pd.read_csv(LABELS / "backup_member1.csv", sep=None, engine="python", encoding="utf-8-sig")
+gold = pd.read_csv(PROC.parent / "test_labels.csv")
 gold = gold[gold.label.isin(CLASSES)]
 test = df.merge(gold[["url", "label"]], on="url")
 

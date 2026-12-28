@@ -1,7 +1,7 @@
 data/raw/
 data/processed/
 data/labels/
-models/
+/models/
 __pycache__/
 .DS_Store
 .ipynb_checkpoints/
@@ -10,7 +10,7 @@ reports/errors_*.csv
 data/raw/
 data/processed/
 data/labels/
-models/
+/models/
 
 src/ml/
 reports/results/
@@ -21,3 +21,4 @@ data/debug/
 fast.py
 README_ML.md
 app/demo.py
+reports/lime_*.html
