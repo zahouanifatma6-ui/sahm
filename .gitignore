@@ -16,3 +16,8 @@ src/ml/
 reports/results/
 data/ai_labels.csv
 requirements-ml.txt
+
+data/debug/
+fast.py
+README_ML.md
+app/demo.py
