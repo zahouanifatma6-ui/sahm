@@ -1,0 +1,15 @@
+Articles in corpus: 2129
+source
+africanmanager    1683
+ilboursa           446
+
+Classes per split:
+          train  val  test
+label                     
+negative    110   20    12
+neutral      51    9    14
+positive    329   58    20
+
+Words per article: median 226, mean 285, min 23, max 4452
+Word features (1-2 grams, min_df=2, train): 11001
+Character features (3-5 grams, char_wb, min_df=2, train): 25441
