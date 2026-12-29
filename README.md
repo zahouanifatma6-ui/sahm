@@ -57,10 +57,9 @@ Article text is not included in the repository, so it must be collected first. W
 It uses Logistic Regression, a lightweight model that runs on a laptop. It is not the best-scoring model on the test set.
 
 ## Data sources and terms of use
-Articles come from africanmanager.com and ilboursa.com. TODO: state what you checked in each site's terms of use.
-
+Articles come from africanmanager.com and ilboursa.com. The sites' terms of use have not been checked. Full article text is not redistributed.
 ## Team contributions
-TODO
+Individual project by Fatma Zahouani.
 
 ## AI assistance
-Claude (Anthropic) was used as an AI assistant. TODO: list what it helped with (for example code, review and documentation).
+Claude (Anthropic): AI assistant for application code and design, project review and documentation. ChatGPT (OpenAI): project review, design mockups and the two pictures in the application.
