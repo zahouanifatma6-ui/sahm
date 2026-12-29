@@ -63,3 +63,6 @@ Individual project by Fatma Zahouani.
 
 ## AI assistance
 Claude (Anthropic): AI assistant for application code and design, project review and documentation. ChatGPT (OpenAI): project review, design mockups and the two pictures in the application.
+
+## Second test labelling (AI-made)
+The 46 test articles were relabelled by an AI assistant (Claude) from headlines and URLs. These labels are not manual, not blind and not validated. 9 articles were skipped and 27 labels differ from the original ones (skips included). Results for both label sets are in reports/v2/results_test_v2.csv.

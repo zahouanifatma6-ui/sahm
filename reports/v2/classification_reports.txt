@@ -1,0 +1,131 @@
+== xlmr_weighted / original labels ==
+              precision    recall  f1-score   support
+
+    negative      0.300     0.250     0.273        12
+     neutral      0.429     0.214     0.286        14
+    positive      0.448     0.650     0.531        20
+
+    accuracy                          0.413        46
+   macro avg      0.392     0.371     0.363        46
+weighted avg      0.404     0.413     0.389        46
+
+== xlmr_weighted / rechecked labels ==
+              precision    recall  f1-score   support
+
+    negative      1.000     0.750     0.857         8
+     neutral      0.857     0.462     0.600        13
+    positive      0.625     0.938     0.750        16
+
+    accuracy                          0.730        37
+   macro avg      0.827     0.716     0.736        37
+weighted avg      0.788     0.730     0.720        37
+
+== xlmr_unweighted / original labels ==
+              precision    recall  f1-score   support
+
+    negative      0.000     0.000     0.000        12
+     neutral      0.000     0.000     0.000        14
+    positive      0.435     1.000     0.606        20
+
+    accuracy                          0.435        46
+   macro avg      0.145     0.333     0.202        46
+weighted avg      0.189     0.435     0.264        46
+
+== xlmr_unweighted / rechecked labels ==
+              precision    recall  f1-score   support
+
+    negative      0.000     0.000     0.000         8
+     neutral      0.000     0.000     0.000        13
+    positive      0.432     1.000     0.604        16
+
+    accuracy                          0.432        37
+   macro avg      0.144     0.333     0.201        37
+weighted avg      0.187     0.432     0.261        37
+
+== baseline_logreg / original labels ==
+              precision    recall  f1-score   support
+
+    negative      0.000     0.000     0.000        12
+     neutral      0.250     0.071     0.111        14
+    positive      0.400     0.700     0.509        20
+
+    accuracy                          0.326        46
+   macro avg      0.217     0.257     0.207        46
+weighted avg      0.250     0.326     0.255        46
+
+== baseline_logreg / rechecked labels ==
+              precision    recall  f1-score   support
+
+    negative      0.800     0.500     0.615         8
+     neutral      0.750     0.231     0.353        13
+    positive      0.536     0.938     0.682        16
+
+    accuracy                          0.595        37
+   macro avg      0.695     0.556     0.550        37
+weighted avg      0.668     0.595     0.552        37
+
+== baseline_svm / original labels ==
+              precision    recall  f1-score   support
+
+    negative      0.125     0.083     0.100        12
+     neutral      0.000     0.000     0.000        14
+    positive      0.400     0.700     0.509        20
+
+    accuracy                          0.326        46
+   macro avg      0.175     0.261     0.203        46
+weighted avg      0.207     0.326     0.247        46
+
+== baseline_svm / rechecked labels ==
+              precision    recall  f1-score   support
+
+    negative      0.800     0.500     0.615         8
+     neutral      0.667     0.154     0.250        13
+    positive      0.517     0.938     0.667        16
+
+    accuracy                          0.568        37
+   macro avg      0.661     0.530     0.511        37
+weighted avg      0.631     0.568     0.509        37
+
+== majority (always positive) / original labels ==
+              precision    recall  f1-score   support
+
+    negative      0.000     0.000     0.000        12
+     neutral      0.000     0.000     0.000        14
+    positive      0.435     1.000     0.606        20
+
+    accuracy                          0.435        46
+   macro avg      0.145     0.333     0.202        46
+weighted avg      0.189     0.435     0.264        46
+
+== majority (always positive) / rechecked labels ==
+              precision    recall  f1-score   support
+
+    negative      0.000     0.000     0.000         8
+     neutral      0.000     0.000     0.000        13
+    positive      0.432     1.000     0.604        16
+
+    accuracy                          0.432        37
+   macro avg      0.144     0.333     0.201        37
+weighted avg      0.187     0.432     0.261        37
+
+== keyword rules / original labels ==
+              precision    recall  f1-score   support
+
+    negative      0.000     0.000     0.000        12
+     neutral      0.000     0.000     0.000        14
+    positive      0.405     0.850     0.548        20
+
+    accuracy                          0.370        46
+   macro avg      0.135     0.283     0.183        46
+weighted avg      0.176     0.370     0.238        46
+
+== keyword rules / rechecked labels ==
+              precision    recall  f1-score   support
+
+    negative      1.000     0.250     0.400         8
+     neutral      0.000     0.000     0.000        13
+    positive      0.457     1.000     0.627        16
+
+    accuracy                          0.486        37
+   macro avg      0.486     0.417     0.342        37
+weighted avg      0.414     0.486     0.358        37
