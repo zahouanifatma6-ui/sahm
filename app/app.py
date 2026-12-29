@@ -277,6 +277,8 @@ These scores are not reliable because several test labels are wrong.
 """
 
 
+DEFINITIONS = '\n### How the headline figures are calculated\n- **Articles in the corpus:** rows in the collected dataset.\n- **Bank news:** articles whose headline names exactly one of the 11 banks, excluding market-wide news.\n- **Predicted positive:** share of bank news that Logistic Regression labels positive (title and article text).\n- **News tone:** (share positive - share negative) x 100.\n\nThese are model predictions, not verified facts, and may include articles used in training.\n'
+
 ICONS = {"positive": "✅", "neutral": "➖", "negative": "🔻"}
 MEANING = {"positive": "The model reads this as favourable news for the company.",
            "neutral": "The model reads this as neither good nor bad news.",
@@ -345,7 +347,7 @@ def hero():
                  [y[3].positive - y[3].negative for y in ys])]:
             cards += (f'<div><i style="background:{color}">{icon}</i><span><b>{value}</b>{label}</span>'
                       f'{spark(series, color)}</div>')
-    return (f'<div class="topbar"><span>🟢 <b>SAHM</b> • Financial news sentiment analysis</span><span class="chip">🟢 Live demo • BVMT</span></div>'
+    return (f'<div class="topbar"><span>🟢 <b>SAHM</b> • Financial news sentiment analysis</span><span class="chip">SAHM Research Prototype</span></div>'
             f'<div class="hero" style="background-image:linear-gradient(90deg,rgba(8,20,45,.96) 35%,rgba(8,20,45,.15)),'
             f'{picture("banner.jpg")}"><h1><em>AI-powered</em> sentiment analysis<br>of French financial news covering companies<br>'
             f'listed on the <u>Tunis Stock Exchange</u>.</h1><div class="quote">Understand the news.</div></div>'
@@ -550,15 +552,94 @@ def check_sentence(text):
     else:
         check = box("#35a67f", "3. Matches the source",
                     "<p>Same subject words and figures. Read the sentence above to confirm the meaning.</p>")
+    color = "#35a67f" if direction and figures else "#d4a63c" if direction else "#d4596a"
+    source = source.replace("<h3>", f'<h3><span class="dot" style="background:{color}"></span>', 1)
     return source + "<h3>2. Positive or negative?</h3>" + sentiment + check, why
 
+
+PREMIUM = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap');
+body .gradio-container{--bg:#091122;--panel:#101b33;--soft:#16233f;--line:#223355;--ink:#eaf0fb;--mute:#96a7c6;--gold:#eea247;
+ --body-background-fill:var(--bg);--background-fill-primary:var(--bg);--block-background-fill:var(--panel);--input-background-fill:var(--bg);
+ --border-color-primary:var(--line);--button-secondary-background-fill:var(--soft);font-family:'Source Sans 3',system-ui,sans-serif!important}
+body.day .gradio-container{--bg:#f5f7fb;--panel:#ffffff;--soft:#e9eef8;--line:#d8e0ee;--ink:#101c36;--mute:#56657f;--gold:#b86e14;
+ --button-secondary-text-color:#101c36}
+body,body gradio-app,body .gradio-container{background:#091122!important}
+body.day,body.day gradio-app,body.day .gradio-container{background:#f5f7fb!important}
+.gradio-container h1,.gradio-container h3,.kpis b,.head b,.pill,.logo b{font-family:'Sora',system-ui,sans-serif!important;letter-spacing:-.01em}
+
+body #menu{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 12px;position:sticky;top:12px;align-self:flex-start;gap:4px}
+body #menu button{color:var(--ink);border-radius:10px;border-left:3px solid transparent;box-shadow:none;font-weight:600;padding:11px 14px}
+body #menu button:hover,body #menu button:focus-visible{background:var(--soft);border-left-color:var(--gold);color:var(--ink)}
+body.day #menu button:hover,body.day #menu button:focus-visible{color:var(--ink)}
+.side{border-radius:14px;height:300px;margin-top:10px}
+
+.topbar{border-bottom:1px solid var(--line);margin-bottom:14px;padding-bottom:12px}
+body .chip{background:var(--soft);border:1px solid var(--line)}
+.hero{border-radius:20px;padding:48px 40px;border:1px solid var(--line);border-bottom:3px solid var(--gold)}
+.gradio-container .hero h1{font-size:clamp(1.5rem,2.6vw,2.4rem);line-height:1.3;max-width:24em}
+.quote{display:none}
+
+body .kpis>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.kpis i{border-radius:14px}
+.kpis b{font-size:2rem;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpis span{color:var(--mute)}
+body .card,body .panel{background:var(--panel);border-color:var(--line);border-radius:16px;padding:22px}
+body.day .card,body.day .kpis>div{box-shadow:0 6px 24px rgba(20,40,80,.07)}
+.result{border-width:2px}
+.head b{font-size:2.8rem;font-variant-numeric:tabular-nums}
+.pill{border-radius:12px}
+.bar{height:8px}.bar i{transition:width .5s ease}
+
+.gradio-container textarea{font-size:1.1rem!important;border-radius:12px!important;line-height:1.6}
+.gradio-container textarea:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(238,162,71,.25)!important}
+.gradio-container button.primary{background:#eea247;color:#14100a;border:0;border-radius:12px;font-weight:700}
+.gradio-container button.primary:hover{filter:brightness(1.08)}
+.gradio-container button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.text mark{padding:3px 6px;border-radius:6px}
+.gradio-container .rank th{color:var(--mute);font-weight:600}
+.rank tr:hover td{background:var(--soft)}
+.foot{color:var(--mute);font-size:.9rem;margin-top:18px}
+@media(max-width:800px){body #menu{position:static}.hero{padding:24px}.side{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* polish */
+body #menu{min-width:232px!important}
+body #menu button{justify-content:flex-start!important;text-align:left;white-space:nowrap;font-size:.98rem;width:100%}
+.logo b{font-size:2rem}.logo small{color:var(--mute)}
+.side{height:220px}
+@media(max-height:850px){.side{display:none}body #menu{position:static}}
+
+body .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+body .kpis>div{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"icon spark" "text text";align-items:center;gap:14px;min-width:0}
+.kpis i{grid-area:icon;width:42px;height:42px;font-size:1.2rem}
+.kpis svg{grid-area:spark;justify-self:end}
+.kpis span{grid-area:text}
+.kpis b{color:var(--ink)}
+
+.result h3{font-size:1.05rem;color:var(--mute)}
+.head{flex-wrap:wrap}
+.pill{padding:12px 30px}
+.line{margin:4px 0}.line span:last-child{text-align:right;width:48px;font-variant-numeric:tabular-nums}
+
+#why h3{font-size:1.25rem;margin:8px 0}
+#why .text{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;line-height:2.4}
+#why p{color:var(--mute)}
+#why .rank{background:var(--panel);border-radius:12px;font-variant-numeric:tabular-nums;display:block;max-height:320px;overflow:auto}
+#why .rank tbody{display:table;width:100%}
+@media(max-width:800px){.hero{padding:20px}.topbar{flex-wrap:wrap;gap:8px}.head b{font-size:2.2rem}}
+/* final */
+body #menu .side{display:flex!important;height:140px;margin-top:14px}
+body #menu .side span{font-size:.85rem;padding:8px}
+.gradio-container .rank{border:0!important}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+</style>"""
 
 years = ["All years"]
 if bank_news() is not None:
     years += sorted(bank_news().year.dropna().unique(), reverse=True)
 
 with gr.Blocks(title="SAHM", fill_width=True) as demo:
-    gr.HTML(CSS + STYLE)
+    gr.HTML(CSS + STYLE + PREMIUM)
     with gr.Row():
         with gr.Column(scale=1, min_width=210, elem_id="menu"):
             gr.HTML(LOGO)
@@ -576,16 +657,14 @@ with gr.Blocks(title="SAHM", fill_width=True) as demo:
                     gr.HTML(hero().split("<!--K-->")[1])
                     with gr.Row():
                         with gr.Column():
-                            text = gr.Textbox(lines=4, label="⚡ Analyse a headline")
+                            text = gr.Textbox(lines=2, label="⚡ Analyse a headline")
                             with gr.Row():
                                 go = gr.Button("▶ Analyse", variant="primary")
                                 reset = gr.Button("↻ Reset")
-                            gr.Examples(SAMPLES, text)
-                        with gr.Column():
                             card = gr.HTML(EMPTY)
+                            gr.Examples(SAMPLES, text)
+                    why = gr.HTML(elem_id="why")
                     with gr.Row():
-                        with gr.Column():
-                            why = gr.HTML()
                         with gr.Column():
                             gr.HTML(examples_card())
                         with gr.Column():
@@ -610,7 +689,7 @@ with gr.Blocks(title="SAHM", fill_width=True) as demo:
                     result = gr.HTML()
                     check.click(find_source, claim, result)
                 with gr.Tab("About", id="about"):
-                    gr.Markdown(GUIDE + ABOUT)
+                    gr.Markdown(GUIDE + ABOUT + DEFINITIONS)
             gr.HTML(f'<div class="foot"><span>ℹ️ {NOTE}</span><span>🎓 SAHM • NLP Project • 2026</span></div>')
     for button, page in nav:
         button.click(lambda p=page: gr.Tabs(selected=p), None, pages)
