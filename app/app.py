@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT))
 
 import gradio as gr
 import pandas as pd
+import unicodedata
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 from src.config import CLASSES, PROC
 from src.evaluation.explain import explain
@@ -432,6 +434,125 @@ body.day .rank td,body.day .rank th,body.day .ex li{border-color:#d5dcea!importa
 body.day .chart text{fill:#51607d}
 </style>"""
 
+def plain(t):
+    t = unicodedata.normalize("NFKD", str(t).lower())
+    return " ".join("".join(c for c in t if not unicodedata.combining(c)).replace("’", "'").split())
+
+
+def numbers(t):
+    return {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", t)}
+
+
+STOP = set("le la les un une de des du d l a au aux en et ou est son sa ses sur pour par dans que qui".split())
+
+
+def words(t):
+    return set(re.findall(r"\w+", plain(t))) - STOP
+
+
+@lru_cache(maxsize=1)
+def search_index():
+    path = PROC / "corpus.csv"
+    if not path.exists():
+        return None
+    d = pd.read_csv(path).dropna(subset=["title", "text"]).reset_index(drop=True)
+    docs = [plain(a + ". " + b) for a, b in zip(d.title, d.text)]
+    vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
+    return d, docs, vec, vec.fit_transform(docs)
+
+
+def find_source(phrase):
+    index = search_index()
+    wanted = words(phrase)
+    if index is None or len(wanted) < 3:
+        return '<div class="card">Write a full French phrase (at least 3 meaningful words).</div>'
+    d, docs, vec, matrix = index
+    scores = (matrix @ vec.transform([plain(phrase)]).T).toarray().ravel()
+    found = []
+    for i in scores.argsort()[::-1][:20]:
+        if scores[i] <= 0:
+            break
+        exact = plain(phrase) in docs[i]
+        cover = len(wanted & words(docs[i])) / len(wanted)
+        missing = numbers(phrase) - numbers(docs[i])
+        found.append((exact, not missing, cover, scores[i], i, missing))
+    found.sort(key=lambda r: r[:4], reverse=True)
+    if not found or found[0][2] < 0.6:
+        verdict, color = "Not found in our collected articles. This does not mean it is false.", "#d4596a"
+    elif found[0][0]:
+        verdict, color = "Exact phrase found in a collected article.", "#35a67f"
+    elif not found[0][1]:
+        verdict, color = "Similar article found, but some figures are NOT in it. Check carefully.", "#d4a63c"
+    else:
+        verdict, color = "Similar article found with these figures. Read it to confirm the meaning.", "#d4a63c"
+    out = f'<div class="card" style="border-color:{color};border-width:2px"><h3>{verdict}</h3></div>'
+    for exact, _, cover, _, i, missing in [r for r in found if r[2] >= 0.6][:5]:
+        r = d.iloc[i]
+        url = str(r.get("url", ""))
+        link = (f'<a href="{html.escape(url)}" target="_blank" rel="noopener">Open the original article</a>'
+                if url.startswith("http") else "No link stored")
+        note = "all figures present" if numbers(phrase) else "no figures to check"
+        if missing:
+            note = "figures not found: " + ", ".join(sorted(missing))
+        out += (f'<div class="card" style="margin-top:10px"><b>{html.escape(str(r.title))}</b>'
+                f'<p>Source: <b>{html.escape(str(r.get("source", "unknown")))}</b> • Date: {html.escape(str(r.get("date", "")))}</p>'
+                f'<p>{"Exact phrase" if exact else f"{cover:.0%} of the words found"} • {note}</p>{link}</div>')
+    return out + ("<p><small>This searches only our collected articles. It shows where a phrase appears, "
+                  "not whether the claim is true. The 60% word threshold was chosen by hand and not tested.</small></p>")
+
+
+UP = {"hausse", "progression", "augmentation", "croissance", "progresse", "augmente", "bond"}
+DOWN = {"baisse", "recul", "repli", "diminution", "chute", "recule", "diminue"}
+
+
+def box(color, title, body):
+    return f'<div class="card" style="border:2px solid {color};margin-bottom:10px"><h3>{title}</h3>{body}</div>'
+
+
+def check_sentence(text):
+    text = " ".join(text.split())
+    if text and search_index() is None:
+        sentiment, why = analyse_card(text)
+        note = box("#d4a63c", "No article data here",
+                   "<p>The source cannot be checked. Collect the articles first (see README).</p>")
+        return note + sentiment, why
+    index, wanted = search_index(), words(text)
+    if index is None or len(wanted) < 3:
+        return box("#d4a63c", "Write a full French sentence", "<p>At least 3 meaningful words.</p>"), ""
+    d, docs, vec, matrix = index
+    scores = (matrix @ vec.transform([plain(text)]).T).toarray().ravel()
+    best = None
+    for i in scores.argsort()[::-1][:20]:
+        r = d.iloc[i]
+        for part in [str(r.title)] + re.split(r"(?<=[.!?])\s+|\n+", str(r.text)):
+            found = words(part)
+            cover = len(wanted & found) / len(wanted)
+            direction = not ((wanted & UP and found & DOWN and not found & UP) or
+                             (wanted & DOWN and found & UP and not found & DOWN))
+            key = (cover >= 0.6, numbers(text) <= numbers(part), direction, cover)
+            if scores[i] > 0 and (best is None or key > best[0]):
+                best = (key, r, part)
+    if best is None or not best[0][0]:
+        return box("#d4596a", "This sentence is not in my data",
+                   "<p>No collected article contains it, so it cannot be checked. This does not mean it is false.</p>"), ""
+    (_, figures, direction, _), r, part = best
+    url = str(r.get("url", ""))
+    link = (f'<p><a href="{html.escape(url)}" target="_blank" rel="noopener">Open the article</a></p>'
+            if url.startswith("http") else "")
+    source = box("#3b82f6", "1. Found in my data",
+                 f'<p><b>{html.escape(str(r.title))}</b></p><p>Source: <b>{html.escape(str(r.get("source", "unknown")))}</b>'
+                 f' • Date: {html.escape(str(r.get("date", "")))}</p><p>« {html.escape(part)} »</p>{link}')
+    sentiment, why = analyse_card(text)
+    if not direction:
+        check = box("#d4596a", "3. Not correct according to this source", "<p>The article says the opposite direction.</p>")
+    elif not figures:
+        check = box("#d4a63c", "3. Not confirmed", "<p>The figures are not in the matching sentence.</p>")
+    else:
+        check = box("#35a67f", "3. Matches the source",
+                    "<p>Same subject words and figures. Read the sentence above to confirm the meaning.</p>")
+    return source + "<h3>2. Positive or negative?</h3>" + sentiment + check, why
+
+
 years = ["All years"]
 if bank_news() is not None:
     years += sorted(bank_news().year.dropna().unique(), reverse=True)
@@ -445,7 +566,7 @@ with gr.Blocks(title="SAHM", fill_width=True) as demo:
             mode.click(None, None, None, js="() => { const day = document.body.classList.toggle('day'); document.getElementById('mode').textContent = day ? '🌙 Night mode' : '☀️ Day mode'; }")
             nav = [(gr.Button(label), page) for label, page in [
                 ("🏠 Home", "home"), ("🔍 Analyse a headline", "home"), ("☰ Batch analysis", "list"),
-                ("📊 Dashboard", "dash"), ("ℹ️ About", "about")]]
+                ("📊 Dashboard", "dash"), ("🧾 Source check", "source"), ("ℹ️ About", "about")]]
             gr.HTML(f'<div class="side" style="background-image:{picture("side.jpg")}">'
                     '<span>AI for smarter<br>financial insights</span></div>')
         with gr.Column(scale=5):
@@ -469,7 +590,7 @@ with gr.Blocks(title="SAHM", fill_width=True) as demo:
                             gr.HTML(examples_card())
                         with gr.Column():
                             gr.HTML(trend())
-                    go.click(analyse_card, text, [card, why])
+                    go.click(check_sentence, text, [card, why])
                     reset.click(lambda: ("", EMPTY, ""), None, [text, card, why])
                 with gr.Tab("List", id="list"):
                     many = gr.Textbox(lines=8, label="One headline per line")
@@ -483,6 +604,11 @@ with gr.Blocks(title="SAHM", fill_width=True) as demo:
                     news = gr.Dataframe(headers=["Date", "Title", "Sentiment", "Source"], interactive=False, wrap=True)
                     year.change(dashboard, year, ranking).then(headlines, [bank, year], news)
                     bank.change(headlines, [bank, year], news)
+                with gr.Tab("Source check", id="source"):
+                    claim = gr.Textbox(lines=2, label="Write a phrase to find its article and source")
+                    check = gr.Button("Find the source", variant="primary")
+                    result = gr.HTML()
+                    check.click(find_source, claim, result)
                 with gr.Tab("About", id="about"):
                     gr.Markdown(GUIDE + ABOUT)
             gr.HTML(f'<div class="foot"><span>ℹ️ {NOTE}</span><span>🎓 SAHM • NLP Project • 2026</span></div>')
