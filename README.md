@@ -59,7 +59,7 @@ It uses Logistic Regression, a lightweight model that runs on a laptop. It is no
 ## Data sources and terms of use
 Articles come from africanmanager.com and ilboursa.com. The sites' terms of use have not been checked. Full article text is not redistributed.
 ## Team contributions
-Individual project by Fatma Zahouani.
+Group project by Fatma Zahouani, Roua Abichou and Manattollah Sboui.
 
 ## AI assistance
 Claude (Anthropic): AI assistant for application code and design, project review and documentation. ChatGPT (OpenAI): project review, design mockups and the two pictures in the application.
